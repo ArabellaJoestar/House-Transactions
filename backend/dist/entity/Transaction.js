@@ -16,9 +16,9 @@ let Transaction = class Transaction {
     description;
     amount;
     category;
-    type; 
-    userId; 
-    userName; 
+    type;
+    userId;
+    userName;
     date;
 };
 exports.Transaction = Transaction;

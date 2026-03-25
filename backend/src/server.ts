@@ -189,10 +189,12 @@ app.get('/qr', async (req: Request, res: Response) => {
         const qr = await QRCode.toDataURL(url);
         res.send(`
             <html>
-                <body style="display:flex; flex-direction:column; justify-content:center; alignItems:center; height:100vh; font-family:sans-serif; background:#f0f0f0;">
+                <body style="margin: 0; padding: 0; width: 100%; height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #121212; color: #e0e0e0; font-family: sans-serif; text-align: center;">
                     <h2>Escaneie para conectar seu Celular:</h2>
-                    <img src="${qr}" style="width:300px; height:300px; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.1);"/>
-                    <p style="margin-top:20px; color:#555;">Seu IP atual: <strong>${ip}</strong></p>
+                    
+                    <img src="${qr}" style="width: 250px; height: 250px; background-color: #ffffff; padding: 15px; border-radius: 10px; border-bottom-right-radius:0px; box-shadow: 0 8px 16px rgba(0,0,0,0.6); display: block;"/>
+                    
+                    <p style="margin-top: 20px; color: #a0a0a0;">Seu IP atual: <strong style="color: red;">${ip}</strong></p>
                 </body>
             </html>
         `);

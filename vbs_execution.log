@@ -1,0 +1,8 @@
+=========================================
+Iniciando execucao em: 25/03/2026 17:23:58
+Diretorio base: C:\dev\projetos\House-Transactions
+Diretorio alvo do backend: C:\dev\projetos\House-Transactions\backend
+Executando instalacao: cmd.exe /c title Instalando Dependencias (House-Transactions) && cd /d "C:\dev\projetos\House-Transactions\backend" && npm install
+Comando de start: cmd.exe /c cd /d "C:\dev\projetos\House-Transactions\backend" && npm start > "C:\dev\projetos\House-Transactions\npm_startup.log" 2>&1
+Atalho do QR Code criado com icone customizado.
+Execucao concluida.

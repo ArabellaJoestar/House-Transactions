@@ -26,9 +26,9 @@ function getLocalIp() {
     return '127.0.0.1';
 }
 function generateUserId(name, ip) {
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, ''); 
-    const nameStr = name.substring(0, 3).toUpperCase().padEnd(3, 'X'); 
-    const ipDigits = ip.replace(/\D/g, '').slice(-5).padStart(5, '0'); 
+    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const nameStr = name.substring(0, 3).toUpperCase().padEnd(3, 'X');
+    const ipDigits = ip.replace(/\D/g, '').slice(-5).padStart(5, '0');
     return `${dateStr}-${nameStr}-${ipDigits}`;
 }
 app.get('/api/status', async (req, res) => {
@@ -46,11 +46,6 @@ app.post('/api/setup', async (req, res) => {
         const schema = zod_1.z.object({ name: zod_1.z.string().min(1) });
         const { name } = schema.parse(req.body);
         const userRepo = data_source_1.AppDataSource.getRepository(User_1.User);
-        const userCount = await userRepo.count();
-        if (userCount > 0) {
-            const users = await userRepo.find();
-            return res.json({ success: true, user: users[0] });
-        }
         const ip = getLocalIp();
         let baseId = generateUserId(name, ip);
         let id = baseId;
@@ -77,6 +72,28 @@ const transactionSchema = zod_1.z.object({
     type: zod_1.z.enum(['Receita', 'Gasto']),
     userId: zod_1.z.string(),
     userName: zod_1.z.string()
+});
+app.post('/api/sync', async (req, res) => {
+    try {
+        const syncSchema = zod_1.z.object({
+            transactions: zod_1.z.array(transactionSchema.extend({
+                date: zod_1.z.string().optional()
+            }))
+        });
+        const data = syncSchema.parse(req.body);
+        const repo = data_source_1.AppDataSource.getRepository(Transaction_1.Transaction);
+        const txsToSave = data.transactions.map(tx => {
+            const newTx = repo.create(tx);
+            if (tx.date)
+                newTx.date = new Date(tx.date);
+            return newTx;
+        });
+        await repo.save(txsToSave);
+        res.json({ success: true, count: txsToSave.length });
+    }
+    catch (e) {
+        res.status(400).json({ error: String(e) });
+    }
 });
 app.post('/api/transactions', async (req, res) => {
     try {
@@ -163,10 +180,12 @@ app.get('/qr', async (req, res) => {
         const qr = await qrcode_1.default.toDataURL(url);
         res.send(`
             <html>
-                <body style="display:flex; flex-direction:column; justify-content:center; alignItems:center; height:100vh; font-family:sans-serif; background:#f0f0f0;">
+                <body style="margin: 0; padding: 0; width: 100%; height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #121212; color: #e0e0e0; font-family: sans-serif; text-align: center;">
                     <h2>Escaneie para conectar seu Celular:</h2>
-                    <img src="${qr}" style="width:300px; height:300px; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.1);"/>
-                    <p style="margin-top:20px; color:#555;">Seu IP atual: <strong>${ip}</strong></p>
+                    
+                    <img src="${qr}" style="width: 250px; height: 250px; background-color: #ffffff; padding: 15px; border-radius: 10px; box-shadow: 0 8px 16px rgba(0,0,0,0.6); display: block;"/>
+                    
+                    <p style="margin-top: 20px; color: #a0a0a0;">Seu IP atual: <strong style="color: red;">${ip}</strong></p>
                 </body>
             </html>
         `);

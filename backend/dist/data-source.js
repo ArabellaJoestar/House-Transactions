@@ -20,5 +20,5 @@ exports.AppDataSource = new typeorm_1.DataSource({
     entities: [User_1.User, Transaction_1.Transaction],
     migrations: [],
     subscribers: [],
-    enableWAL: true 
+    enableWAL: true
 });
